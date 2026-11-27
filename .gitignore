@@ -1,0 +1,15 @@
+# 构建产物（不入库）
+build/
+DerivedData/
+*.xcarchive/
+Payload/
+*.ipa
+xcuserdata/
+*.xcuserdatad/
+
+# 本地生成的工程文件由 CI 的 xcodegen 产出，不提交
+# （若你在 Mac 上生成并想固定版本，可删除下面这行再提交 .xcodeproj）
+MotionTrack.xcodeproj/
+
+# 本地迭代备份（非源码，不入库）
+*.bak*

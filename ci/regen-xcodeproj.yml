@@ -1,0 +1,67 @@
+# Regenerate every Xcode project from its project.yml on a GitHub macOS runner,
+# then commit the generated .xcodeproj back so iOSForge builds with the latest
+# sources (including Assets.xcassets).
+#
+# Run manually: repo -> Actions -> "Regenerate Xcode project" -> Run workflow.
+# Prerequisite: the asset catalog must already exist somewhere under sources/
+# (upload it via the iOSForge web "upload source" before running this).
+
+name: Regenerate Xcode project
+
+on:
+  workflow_dispatch:
+
+jobs:
+  regen:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify Assets.xcassets is present under sources/
+        run: |
+          if [ -z "$(find sources -type d -name Assets.xcassets)" ]; then
+            echo "ERROR: no Assets.xcassets found under sources/ - upload it first"
+            exit 1
+          fi
+          echo "Assets.xcassets found:"
+          find sources -type d -name Assets.xcassets
+
+      - name: List project.yml locations
+        run: |
+          mapfile -t ymls < <(find sources -name project.yml -not -path '*/.*')
+          echo "Found ${#ymls[@]} project.yml"
+          printf '  %s\n' "${ymls[@]}"
+
+      - name: Install xcodegen
+        run: brew install xcodegen
+
+      - name: Generate Xcode projects
+        run: |
+          for y in $(find sources -name project.yml -not -path '*/.*'); do
+            d="$(dirname "$y")"
+            echo "Generating in $d"
+            (cd "$d" && xcodegen generate)
+          done
+
+      - name: Verify generated projects reference the asset catalog
+        run: |
+          for p in $(find sources -name '*.xcodeproj' -not -path '*/.*'); do
+            if grep -q "Assets.xcassets" "$p/project.pbxproj"; then
+              echo "OK: $p references Assets.xcassets"
+            else
+              echo "WARN: $p does NOT reference Assets.xcassets"
+            fi
+          done
+
+      - name: Commit and push generated projects
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A sources
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "Regenerate Xcode projects (include Assets.xcassets) [skip ci]"
+            git push
+          fi

@@ -1,0 +1,21 @@
+# iOSForge 配置示例（放到你私有仓库【根目录】，文件名 iosforge.toml）
+# 参考：https://github.com/mango6i/iOSForge  README「项目配置」一节
+# 关键点：iOSForge 只读本文件，不读 project.yml、不跑 xcodegen。
+#         App 图标能否进包，取决于 [app].project 指向的 .xcodeproj 是否引用 Assets.xcassets。
+#         配合 ci/prepare.sh（[build].prepare_script），构建前自动 xcodegen 生成该 .xcodeproj。
+
+[project]
+name = "MotionTrack"
+kind = "app"
+minimum_ios = "15.0"
+
+[app]
+# xcodegen 会基于 project.yml（name: MotionTrack）生成 MotionTrack.xcodeproj
+# 路径相对仓库根（iosforge.toml 在根目录时）
+project = "sources/MotionTrack/MotionTrack.xcodeproj"
+scheme = "MotionTrack"
+configuration = "Release"
+
+[build]
+# 构建前自动 xcodegen：保证 .xcodeproj 始终引用最新 source（含 App 图标 Assets.xcassets）
+prepare_script = "ci/prepare.sh"

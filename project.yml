@@ -1,0 +1,59 @@
+# ============================================================
+# MotionTrack — XcodeGen 工程声明（不用打开 Xcode 就能生成工程）
+# 生成工程：xcodegen generate
+# 说明：CI 的 macOS runner 会自动执行本文件；生成的 .xcodeproj 不入库
+# ============================================================
+name: MotionTrack
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    ENABLE_BITCODE: "NO"
+
+targets:
+  MotionTrack:
+    type: application
+    platform: iOS
+    deploymentTarget: "15.0"
+    sources:
+      - path: iOS/MotionTrack
+        excludes:
+          - "Info.plist"
+          - "MotionTrack.entitlements"
+          - "Assets.xcassets"          # 从目录递归中排除，下面单独显式声明为 resources
+      - path: iOS/MotionTrack/Assets.xcassets
+        buildPhase: resources          # 双保险：显式把 App 图标资源目录编进 Assets.car
+    infoplist: iOS/MotionTrack/Info.plist
+    entitlements: iOS/MotionTrack/MotionTrack.entitlements
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.boss.motiontrack   # ← 换成你自己的 Bundle ID
+        DEVELOPMENT_TEAM: ""
+        # v31c87：接入 App 图标（Assets.xcassets/AppIcon.appiconset）
+        # 目录只有一张 AppIcon 时 Xcode 会自动取用，但 CI 用 xcodegen 重新生成工程，
+        # 显式声明更稳；INCLUDE_ALL 保证「浅色 + 深色」两套 assets 都被编进包里。
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS: YES
+
+  # ── watchOS 手表端（默认关闭，CI 先只构建 iPhone，保证首次构建必绿）──
+  # 需要手表 App 时：取消本段注释，并在上面 MotionTrack target 加：
+  #   dependencies:
+  #     - target: MotionTrackWatch
+  #       embed: true
+  # 若 XcodeGen 版本不支持 embed 手表 App，就在 Mac 的 Xcode 里
+  # 用 "Add Watch App" 挂上，watchOS/ 目录源码可直接复用。
+  # MotionTrackWatch:
+  #   type: application
+  #   platform: watchOS
+  #   deploymentTarget: "9.0"
+  #   sources:
+  #     - path: watchOS/MotionTrackWatch
+  #       excludes:
+  #         - "Info.plist"
+  #   infoplist: watchOS/MotionTrackWatch/Info.plist
+  #   settings:
+  #     base:
+  #       PRODUCT_BUNDLE_IDENTIFIER: com.boss.motiontrack.watch
+  #       DEVELOPMENT_TEAM: ""
