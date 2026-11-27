@@ -35,8 +35,7 @@ MotionTrack/
 ├── AppIcon/                           # 图标源图（粉紫渐变拱形，浅/深 + watch）
 ├── ci/                                # CI 工程生成配置
 ├── project.yml                        # XcodeGen 声明（CI 自动生成 .xcodeproj）
-├── iosforge.toml.example              # 第三方云打包配置示例
-└── MotionTrack界面预览.html            # 界面预览
+└── iosforge.toml.example              # 第三方云打包配置示例
 ```
 
 ## 三、Xcode 搭建（约 30 分钟）
